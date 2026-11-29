@@ -1,17 +1,16 @@
-#include <stdio.h>           // printf(), fprintf(), putchar()
+#include <stdio.h>           // printf(), fprintf(), putchar(), fputs()
 #include <time.h>            // time(), localtime(), mktime(), struct tm
 #include <stdlib.h>          // strtol()
 #include <string.h>          // strcmp()
 #include "../include/util.h" // print_error(), shift_args(), perror2()
 
-/* TODO specify date from argv
-   TODO flags
+/* TODO flags
             allow starting with monday -m flag
             -1, -s flag, does nothing
             -n flag
             -3 [== '-n 3']
             -v, vertical calendar (ncal(1) mode)
-   TODO center output [1]
+   TODO [1] center output
    TODO default to monday or sunday as start depending on locale
 */
 
@@ -121,11 +120,11 @@ int main(int argc, char* argv[])
 
     for(; firstofmonth.tm_mday < 31; ++firstofmonth.tm_mday) { // TODO < 28, 29, 30 [maxmonths(tm.tm_mon);]
         if(firstofmonth.tm_mday == tm.tm_mday)
-            printf("\033[7m"); // TODO don't highlight if no day speicifed
+            fputs(ANSI_INVERT, stdout); // TODO don't highlight if no day speicifed
         printf("%2d", firstofmonth.tm_mday);
 
         if(firstofmonth.tm_mday == tm.tm_mday)
-            printf("\033[0m ");
+            fputs(ANSI_NORM" ", stdout);
         else
             putchar(' ');
 
