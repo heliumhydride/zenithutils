@@ -1,13 +1,11 @@
-finish documenting includes
+util-linux/cal: finish a basic implementation
 
+finish documenting includes
 build system: configure
     --optimize={0,1,2,3,s,z} flag (-O2 by default)
     --disable-werror flag         (on by default)
-
 lib/util.c:
     read_entire_file() function
-
-util-linux/more
 
 coreutils/ls.c
     linux-android platform: '.' directory not found
@@ -24,12 +22,12 @@ try to factor out any _WIN32/!_WIN32 clause into macro-functions (see ctests/con
 some programs still need style update, eg coreutils/base64
 https://blog.mozilla.org/nnethercote/2009/03/13/atol-considered-harmful/ (hunt for "atol"s in code)
 retest build for all platforms
-implement:
-    ++ cal
+unimplement:
     -- reconsider read
         some things need to be left to the shell
         time may be kept because dash doesn't have it
-coreutils/errno: todos mentionned at the top of the source file
+coreutils/errno: todos
+util-linux/more: todos
 
 rework: uniq, tr
 coreutils/rmdir: recursive directory destruction (-p)
