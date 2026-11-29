@@ -1,5 +1,3 @@
-// IMPORTANT: to make this only run on Windows and not redefine int uname(...) on Unix
-#ifdef _WIN32
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -68,9 +66,3 @@ int uname(struct utsname* uts)
     }
     return 0;
 }
-#else
-void utsname_winnt_unused(void)
-{
-    (void)0;
-}
-#endif // _WIN32

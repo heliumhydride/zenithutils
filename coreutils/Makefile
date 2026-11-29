@@ -33,7 +33,10 @@ $(SPROGS): %: ../o/sbin/$(PROG_PREFIX)%
 ../o/bin/$(PROG_PREFIX)dos2unix: OBJS = ../lib/util.o
 ../o/bin/$(PROG_PREFIX)cat: OBJS = ../lib/util.o
 ../o/bin/$(PROG_PREFIX)ls: OBJS = ../lib/util.o
-../o/bin/$(PROG_PREFIX)uname: OBJS = ../lib/util.o ../lib/utsname_winnt.o
+../o/bin/$(PROG_PREFIX)uname: OBJS = ../lib/util.o
+ifeq ($(WIN32), 1)
+../o/bin/$(PROG_PREFIX)uname: OBJS += ../lib/utsname_winnt.o
+endif
 ../o/bin/$(PROG_PREFIX)seq: OBJS = ../lib/util.o
 ../o/bin/$(PROG_PREFIX)pwd: OBJS = ../lib/util.o
 ../o/bin/$(PROG_PREFIX)tac: OBJS = ../lib/util.o
