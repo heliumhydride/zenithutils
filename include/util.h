@@ -86,20 +86,23 @@ struct winsize get_termsize(void);
 
 #define da_pop(da)  if((da)->count > 0) (da)->count--
 
+/* Note: we are using '_i' instead of 'i' because
+         otherwise it could interfere with loops
+         using 'size_t i'                         */
 #define da_insert(da, x, pos)                           \
     do {                                                \
         da_reserve_memory((da), (da)->count+1);         \
-        for(size_t i = (da)->count; i > (pos); --i)     \
-            (da)->data[i] = (da)->data[i-1];            \
+        for(size_t _i = (da)->count; _i > (pos); --_i)  \
+            (da)->data[_i] = (da)->data[_i-1];          \
         (da)->data[(pos)] = (x);                        \
         (da)->count++;                                  \
     } while(0)
 
-#define da_delete(da, pos)                              \
-    do {                                                \
-        for(size_t i = (da)->count - 1; i > (pos); --i) \
-            (da)->data[i-1] = (da)->data[i];            \
-        --(da)->count;                                  \
+#define da_delete(da, pos)                                \
+    do {                                                  \
+        for(size_t _i = pos; _i < (da)->count - 1 ; ++_i) \
+            (da)->data[_i] = (da)->data[_i+1];            \
+        da_pop((da));                                     \
     } while(0)
 
 #define da_destroy(da)       \
