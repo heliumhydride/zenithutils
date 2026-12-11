@@ -1,5 +1,12 @@
-util-linux/cal: finish a basic implementation
+util-linux/cal: unused variable endptr
+windows x86 clang specifics:
+    customtools/exedump: winnt.h defines IMAGE_*... so redefinition of macro
+    coreutils/seq:       minwindef.h defines max as a macro...
+    util-linux/more:     incomplete return type 'struct winsize'
+    coreutils/date:      default format doesn't print anything if there's an invalid format
+        standard strftime just prints the invalid format, e.g "x %n" -> x
 
+util-linux/cal: finish a basic implementation
 finish documenting includes
 build system: configure
     --optimize={0,1,2,3,s,z} flag (-O2 by default)
