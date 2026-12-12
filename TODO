@@ -1,4 +1,3 @@
-util-linux/cal: unused variable endptr
 windows x86 clang specifics:
     customtools/exedump: winnt.h defines IMAGE_*... so redefinition of macro
     coreutils/seq:       minwindef.h defines max as a macro...

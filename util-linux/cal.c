@@ -25,12 +25,6 @@ const char *month_names[] = {
 
 const char *weekday_names[WEEK] = {"Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"};
 
-#define out_if_invalid_year() \
-    if(*argv == endptr) {     \
-        fprintf(stderr, "%s: invalid year '%s'\n", program, *argv); \
-        return 1;             \
-    }
-
 int maxmonths(int month, int year)
 {
     // [0;11] according to tm(3type)
@@ -64,7 +58,6 @@ int main(int argc, char* argv[])
             print_usage(program);
             return 0;
         }
-        char *endptr;
         int y,m,d;
         switch(argc) {
             case 1:
@@ -137,11 +130,11 @@ int main(int argc, char* argv[])
         printf("%*s", firstofmonth.tm_wday*3, " "); // print two spaces instead of a %02d int
 
     for(; firstofmonth.tm_mday <= maxmonths(tm.tm_mon, tm.tm_year); ++firstofmonth.tm_mday) {
-        if(firstofmonth.tm_mday == tm.tm_mday && argc >= 3) // argc == 3: means day specified
+        if(firstofmonth.tm_mday == tm.tm_mday)
             fputs(ANSI_INVERT, stdout);
         printf("%2d", firstofmonth.tm_mday);
 
-        if(firstofmonth.tm_mday == tm.tm_mday && argc >= 3)
+        if(firstofmonth.tm_mday == tm.tm_mday)
             fputs(ANSI_NORM" ", stdout);
         else
             putchar(' ');
