@@ -1,3 +1,13 @@
+customtools/exedump:
+    macho format:
+        deal with endianness (depends on the architecture of the executable)
+        multi architecture macho binaries
+    (elf/pe/macho) if executable is dynamic, show list of linked libs
+        only with optional flag '-d' (detailed)
+            (elf) would also show num of headers and endiannness
+            (pe)  would also show num of sectors, entry at, and checksum
+            (macho) would also show num & size of load cmds
+
 windows x86 clang specifics:
     customtools/exedump: winnt.h defines IMAGE_*... so redefinition of macro
     coreutils/seq:       minwindef.h defines max as a macro...
