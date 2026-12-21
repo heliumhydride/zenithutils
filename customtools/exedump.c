@@ -7,19 +7,25 @@
                                 ABI_*, EM_*, ET_REL, ET_EXEC, ET_DYN, ET_CORE   */
 #include "../include/pe.h"   /* DosStub_t, PeHeader_t, Pe32OptHeader_t, Pe32PlusOptHeader_t,
                                 IMAGE_FILE_*, IMAGE_SUBSYSTEM_*                              */
+#include "../include/macho.h" /* MACHO_MAGIC_32, MACHO_MAGIC_64, MACHO_CPU_*,
+                                 MACHO_SUBTYPE_ARM_*, MACHO_SUBTYPE_X86_*, MACHO_TYPE_*, 
+                                 MachO32_Hdr_t, MachO64_Hdr_t, MACHO_END_*, MACHO_BITNESS_*, MACHO_FLAG_* */
 #include "../config.h"       // EXEDUMP_COLOR1, EXEDUMP_COLOR2
 
 enum formats {
     FMT_AUTO,
     FMT_ELF,
     FMT_PE,
+    FMT_MACHO,
     FMT_UNKNOWN
 };
 
 int valid_elf_magic(uint8_t* buf);
 int valid_pe_magic(uint8_t* buf);
+int valid_macho_magic(const uint8_t* buf);
 void print_elf_info(uint8_t* buf);
 void print_pe_info(uint8_t* buf);
+void print_macho_info(const uint8_t* buf);
 
 void print_usage(const char* program)
 {
@@ -62,6 +68,8 @@ int main(int argc, char* argv[])
             exefmt = FMT_ELF;
         } else if(valid_pe_magic(buf)) {
             exefmt = FMT_PE;
+        } else if(valid_macho_magic(buf)) {
+            exefmt = FMT_MACHO;
         } else {
             print_error("%s: could not autodetect format for '%s'", program, *argv);
             free(buf);
@@ -77,6 +85,9 @@ int main(int argc, char* argv[])
                 break;
             case FMT_PE:
                 print_pe_info(buf);
+                break;
+            case FMT_MACHO:
+                print_macho_info(buf);
                 break;
         }
 
@@ -104,6 +115,16 @@ int valid_pe_magic(uint8_t* buf)
     PeHeader_t* pe = (PeHeader_t*)(buf + pe_offset);
 
     return(pe->Magic == 0x00004550);
+}
+
+int valid_macho_magic(const uint8_t *buf)
+{
+    const MachO32_Hdr_t *hdr32 = (MachO32_Hdr_t*)buf;
+    if(hdr32->magic != MACHO_MAGIC_32) {
+        const MachO64_Hdr_t *hdr64 = (MachO64_Hdr_t*)buf;
+        return (hdr64->magic == MACHO_MAGIC_64);
+    }
+    return 1;
 }
 
 void print_elf_info(uint8_t* buf)
@@ -558,4 +579,249 @@ void print_pe_info(uint8_t* buf)
     if(is_pe_plus) printf("0x%08x", peplus_opt->CheckSum);
     else           printf("0x%08x", pe_opt->CheckSum);
     putchar('\n');
+}
+
+void print_macho_info(const uint8_t* buf)
+{
+    // TODO assume macho32 and macho64 are structurally identical
+    MachO32_Hdr_t *hdr = (MachO32_Hdr_t*)buf;
+    /*
+    int bitness = MACHO_BITNESS_32;
+    if(hdr->magic == MACHO_MAGIC_64) bitness = MACHO_BITNESS_64;
+    */
+
+    printf(EXEDUMP_COLOR1"  Format:             "EXEDUMP_COLOR2"Mach-O\n");
+    
+    printf(EXEDUMP_COLOR1"  Machine:            "EXEDUMP_COLOR2);
+    switch(hdr->cpu & ~MACHO_CPU_FLAG_ANY) {
+        case MACHO_CPU_VAX:
+            puts("VAX");
+            break;
+        case MACHO_CPU_ROMP:
+            puts("ROMP");
+            break;
+        case MACHO_CPU_NS32032:
+            puts("NS 32032");
+            break;
+        case MACHO_CPU_NS32332:
+            puts("NS 32332");
+            break;
+        case MACHO_CPU_M68K:
+            puts("Motorola 68k");
+            break;
+        case MACHO_CPU_MIPS:
+            puts("MIPS");
+            break;
+        case MACHO_CPU_NS32352:
+            puts("NS 32352");
+            break;
+        case MACHO_CPU_PARISC:
+            puts("HP-PA");
+            break;
+        case MACHO_CPU_M88K:
+            puts("Motorola 88k");
+            break;
+        case MACHO_CPU_SPARC:
+            puts("SPARC");
+            break;
+        case MACHO_CPU_I860_BE:
+            puts("Intel i860");
+            break;
+        case MACHO_CPU_ALPHA:
+            puts("DEC Alpha");
+            break;
+        case MACHO_CPU_RS6K:
+            puts("RS/6000");
+            break;
+        case MACHO_CPU_POWERPC:
+            puts("PowerPC");
+            break;
+        case MACHO_CPU_RISCV:
+            puts("RISC-V");
+            break;
+
+        case MACHO_CPU_X86:
+            if(hdr->cpu & MACHO_CPU_FLAG_64)       printf("x86_64");
+            else if(hdr->cpu & MACHO_CPU_FLAG_X32) printf("x32");
+            else                                   printf("x86");
+            switch(hdr->cpu_subtype & 0x0FFFFFFF) {
+                case MACHO_SUBTYPE_X86_ANY:
+                    //puts(", any");
+                    break;
+                case MACHO_SUBTYPE_X86_486:
+                    puts(", i486");
+                    break;
+                case MACHO_SUBTYPE_X86_486SX:
+                    puts(", i486 SX");
+                    break;
+                case MACHO_SUBTYPE_PENT:
+                    puts(", Pentium (i586)");
+                    break;
+                case MACHO_SUBTYPE_PENTPRO:
+                    puts(", Pentium Pro (i686)");
+                    break;
+                case MACHO_SUBTYPE_PENTII_M3:
+                    puts(", Pentium M5");
+                    break;
+                case MACHO_SUBTYPE_PENTII_M5:
+                    puts(", Pentium M5");
+                    break;
+                case MACHO_SUBTYPE_PENTIUM_4:
+                    puts(", Pentium 4");
+                    break;
+                case MACHO_SUBTYPE_X86_64_H:
+                    puts(", Intel Haswell and compatible");
+                    break;
+                default:
+                    puts(", unknown variant");
+            }
+            break;
+
+        // TODO finish arm and other cpu subtypes
+        case MACHO_CPU_ARM:
+            if(hdr->cpu & MACHO_CPU_FLAG_64)   puts("ARM64");
+            if(hdr->cpu & MACHO_CPU_FLAG_X32)  puts("ARM64 (32 bit pointers)"); // TODO does this exist
+            else                               puts("ARM");
+            printf(EXEDUMP_COLOR1"  Machine subtype:    "EXEDUMP_COLOR2);
+            switch(hdr->cpu_subtype) {
+                case MACHO_SUBTYPE_ARM_ANY:
+                    puts("Any");
+                    break;
+                case MACHO_SUBTYPE_ARM_A500_ARCH:
+                    puts("ARM-A500 ARCH");
+                    break;
+                case MACHO_SUBTYPE_ARM_A500:
+                    puts("ARM-A500");
+                    break;
+                case MACHO_SUBTYPE_ARM_A440:
+                    puts("ARM-A440");
+                    break;
+                case MACHO_SUBTYPE_ARM_M4:
+                    puts("ARM-M4");
+                    break;
+                case MACHO_SUBTYPE_ARM_V4T:
+                    puts("ARM-V4T");
+                    break;
+                case MACHO_SUBTYPE_ARM_V6:
+                    puts("ARM-V6");
+                    break;
+                case MACHO_SUBTYPE_ARM_V5TEJ:
+                    puts("ARM-V5TEJ");
+                    break;
+                case MACHO_SUBTYPE_ARM_XSCALE:
+                    puts("ARM-XSCALE");
+                    break;
+                case MACHO_SUBTYPE_ARM_V7:
+                    puts("ARM-V7");
+                    break;
+                case MACHO_SUBTYPE_ARM_V7F:
+                    puts("ARM-V7F");
+                    break;
+                case MACHO_SUBTYPE_ARM_V7S:
+                    puts("ARM-V7S");
+                    break;
+                case MACHO_SUBTYPE_ARM_V7K:
+                    puts("ARM-V7K");
+                    break;
+                case MACHO_SUBTYPE_ARM_V8:
+                    puts("ARM-V8");
+                    break;
+                case MACHO_SUBTYPE_ARM_V6M:
+                    puts("ARM-V6M");
+                    break;
+                case MACHO_SUBTYPE_ARM_V7M:
+                    puts("ARM-V7M");
+                    break;
+                case MACHO_SUBTYPE_ARM_V7EM:
+                    puts("ARM-V7EM");
+                    break;
+                default:
+                    puts("unknown");
+            }
+            break;
+
+        default:
+            puts("unknown");
+    }
+    putchar('\n');
+
+    printf(EXEDUMP_COLOR1"  Type:               "EXEDUMP_COLOR2);
+    switch(hdr->filetype) {
+        case MACHO_TYPE_RELOCATABLE:
+            puts("Object file");
+            break;
+        case MACHO_TYPE_PAGED:
+            puts("Paged executable");
+            break;
+        case MACHO_TYPE_DYLIB_VM:
+            puts("Fixed virtual memory shared library");
+            break;
+        case MACHO_TYPE_CORE:
+            puts("Core dump");
+            break;
+        case MACHO_TYPE_PRELOADED:
+            puts("Preloaded executable");
+            break;
+        case MACHO_TYPE_DYLIB:
+            puts("Dynamically shared library");
+            break;
+        case MACHO_TYPE_DYLIB_ED:
+            puts("Dynamic linker");
+            break;
+        case MACHO_TYPE_BUNDLE:
+            puts("Dynamic bundle");
+            break;
+        case MACHO_TYPE_DYLIB_STUB:
+            puts("Stub dynamic library");
+            break;
+        case MACHO_TYPE_DEBUG:
+            puts("Debug symbols companion");
+            break;
+        case MACHO_TYPE_KEXT:
+            puts("kext");
+            break;
+        case MACHO_TYPE_COMPOSITE:
+            puts("Composite");
+            break;
+        default:
+            puts("unknown");
+            break;
+    }
+
+    printf(EXEDUMP_COLOR1"  # of load commands: "EXEDUMP_COLOR2"%d\n", hdr->load_cmds_num);
+    printf(EXEDUMP_COLOR1"  Load cmds size:     "EXEDUMP_COLOR2"%d\n", hdr->load_cmds_size);
+
+    
+    printf(EXEDUMP_COLOR1"  Flags:              "EXEDUMP_COLOR2);
+    if(hdr->flags & MACHO_FLAG_NOUNDEF)                        printf("noundef  ");
+    if(hdr->flags & MACHO_FLAG_INCRLINK)                       printf("incrlink  ");
+    if(hdr->flags & MACHO_FLAG_DYLDLINK)                       printf("dyldlink  ");
+    if(hdr->flags & MACHO_FLAG_BINDATLOAD)                     printf("bindatload  ");
+    if(hdr->flags & MACHO_FLAG_PREBOUND)                       printf("prebound  ");
+    if(hdr->flags & MACHO_FLAG_SPLITSEG)                       printf("splitseg  ");
+    if(hdr->flags & MACHO_FLAG_LAZYINIT)                       printf("lazyinit  ");
+    if(hdr->flags & MACHO_FLAG_TWOLEVEL)                       printf("twolevel  ");
+    if(hdr->flags & MACHO_FLAG_FORCE_FLAT)                     printf("force_flat  ");
+    if(hdr->flags & MACHO_FLAG_NOMULTIDEFS)                    printf("nomultidefs  ");
+    if(hdr->flags & MACHO_FLAG_NOFIXPREBINDING)                printf("nofixprebinding  ");
+    if(hdr->flags & MACHO_FLAG_PREBINDABLE)                    printf("prebindable  ");
+    if(hdr->flags & MACHO_FLAG_ALLMODSBOUND)                   printf("allmodsbound  ");
+    if(hdr->flags & MACHO_FLAG_SUBSECTIONS_VIA_SYMBOLS)        printf("subsections_via_symbols  ");
+    if(hdr->flags & MACHO_FLAG_CANONICAL)                      printf("canonical  ");
+    if(hdr->flags & MACHO_FLAG_WEAK_DEFINES)                   printf("weak_defines  ");
+    if(hdr->flags & MACHO_FLAG_BINDS_TO_WEAK)                  printf("binds_to_weak  ");
+    if(hdr->flags & MACHO_FLAG_ALLOW_STACK_EXEC)               printf("allow_stack_exec  ");
+    if(hdr->flags & MACHO_FLAG_ROOT_SAFE)                      printf("root_safe  ");
+    if(hdr->flags & MACHO_FLAG_SETUID_SAFE)                    printf("setuid_safe  ");
+    if(hdr->flags & MACHO_FLAG_NO_REEXPORTED_DYLIBS)           printf("no_reexported_dylibs  ");
+    if(hdr->flags & MACHO_FLAG_PIE)                            printf("pie  ");
+    if(hdr->flags & MACHO_FLAG_DEAD_STRIPPABLE_DYLIB)          printf("dead_strippable_dylib  ");
+    if(hdr->flags & MACHO_FLAG_HAS_TLV_DESCRIPTORS)            printf("has_tlv_descriptors  ");
+    if(hdr->flags & MACHO_FLAG_NO_HEAP_EXECUTION)              printf("no_heap_execution  ");
+    if(hdr->flags & MACHO_FLAG_APP_EXTENSION)                  printf("app_extension  ");
+    if(hdr->flags & MACHO_FLAG_NLIST_OUTOFSYNC_WITH_DYLDINFO)  printf("nlist_outofsync_with_dyldinfo  ");
+    if(hdr->flags & MACHO_FLAG_SIM_SUPPORT)                    printf("sim_support  ");
+    if(hdr->flags & MACHO_FLAG_DYLIB_IN_CACHE)                 printf("dylib_in_cache  ");
+    putchar('\n');
+
 }
