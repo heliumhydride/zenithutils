@@ -94,6 +94,7 @@ global zenithutils options:
     --pathname-max=[int]         Max length for a pathname (default 512)
     --enable-force-mingw-paths   Convert any path to mingw on Windows (c:\\xyz -> c:/xyz)
     --disable-colored-errors     Do not print errors in red
+    --max-username-length        Maximum length for a username (default 256)
     --bypass-libs                Bypass library requirement when configuring
 
 coreutils/ options:
@@ -143,6 +144,7 @@ stdin_max=4096
 pathname_max=512
 force_mingw_paths=0
 colored_errors=1
+max_username=256
 strict_seq=1
 max_link_length=1024
 ls_color=1
@@ -183,6 +185,7 @@ while :; do
         --debug-build)                DEBUG=1;;
         --host*)                      warn "if you are cross-compiling, --host isn't supported, instead specify C compiler via 'CC=...' envronment variable";;
         --bypass-libs)                _bypass_library_requirement=1;;
+        --max-username-length*)       max_username="$(parse_option "$1")";;
         --help|-h) print_usage;;
         --) shift; break;;
         '') break;;
@@ -267,6 +270,7 @@ cat > config.h << EOF
 #define PATHNAME_MAX       $pathname_max
 #define FORCE_MINGW_PATHS  $force_mingw_paths
 #define COLORED_ERRORS     $colored_errors
+#define MAX_USERNAME       $max_username
 
 /*
   coreutils options

@@ -3,8 +3,7 @@
 #include <string.h>           // strcmp(), strdup()
 #include <stdlib.h>           // free()
 #include "../include/util.h"  // print_error(), shift_args()
-
-#define MAX_USERNAME 255
+#include "../config.h"        // MAX_USERNAME
 
 #ifdef _WIN32
 #include <windows.h> // GetUserName() (with a captial N !)
