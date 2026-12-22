@@ -35,9 +35,9 @@ int digits_right(const char* s)
         defines a macro called 'max', therefore it conflicts
         so we undefine that macro to fix this issue
 */
-#ifdef _MINWINDEF
+#ifdef _MINWINDEF_
 #undef max
-#endif // _MINWINDEF
+#endif // _MINWINDEF_
 
 int max(const float first, const float increment, const float last)
 {
