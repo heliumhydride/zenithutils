@@ -94,6 +94,7 @@ global zenithutils options:
     --pathname-max=[int]         Max length for a pathname (default 512)
     --enable-force-mingw-paths   Convert any path to mingw on Windows (c:\\xyz -> c:/xyz)
     --disable-colored-errors     Do not print errors in red
+    --bypass-libs                Bypass library requirement when configuring
 
 coreutils/ options:
     --disable-strict-seq         Allow -f to accept formats with no % directive
@@ -181,6 +182,7 @@ while :; do
         --no-exedump-color2)          exedump_color2="";;
         --debug-build)                DEBUG=1;;
         --host*)                      warn "if you are cross-compiling, --host isn't supported, instead specify C compiler via 'CC=...' envronment variable";;
+        --bypass-libs)                _bypass_library_requirement=1;;
         --help|-h) print_usage;;
         --) shift; break;;
         '') break;;
@@ -216,10 +218,12 @@ EOF
 :> "$LOGFILE" # empty the logfile, create it if it doesn't exist
 check_working_cc
 check_installed make
-check_lib sodium
-# check_lib z
-# check_lib curses
-# check_lib icu
+[ "$_bypass_library_requirement" = 1 ] || {
+    check_lib sodium
+    # check_lib z
+    # check_lib curses
+    # check_lib icu
+}
 
 _features_list=""
 [ "$ascii_show_octal" = "1" ] && _features_list="${_features_list}ascii_show_octal  "
