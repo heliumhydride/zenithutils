@@ -8,6 +8,7 @@ customtools/exedump:
             (pe)  would also show num of sectors, entry at, and checksum
             (macho) would also show num & size of load cmds
 
+coreutils/hostname: fix behaviour on mingw (computername is in all caps) (use winsock gethostname() ? how to set hostname?)
 util-linux/cal: finish a basic implementation
 finish documenting includes
 build system: configure
@@ -20,7 +21,7 @@ coreutils/ls.c
     linux-android platform: '.' directory not found
     windows-mingw issues:
         can't stat many files in root directories (like c:/, //wsl.localhost/*/)
-        a file would also be executable under a *sh shell (how to detect?) if it had a #!/bin/sh (this is how busybox-win32 sh decides if a script is executable or not beyond just the file ext), so aim to be compatible with that
+        a file would also be executable under a *sh shell (how to detect?) if it had a #!/bin/sh (this is how busybox-win32 sh decides if a script is executable or not beyond just the file ext), so aim to be compatible with that, maybe detect using $SHELL variable (cmd probably doesn't define it i hope)
     color for windows-mingw (call stat on each entry)
     -l option ?
         on windows-mingw, how to get permissions and uid/gid (username/groupname) ?
