@@ -28,4 +28,7 @@ $(PROGS): %: ../o/bin/$(PROG_PREFIX)%
 
 ../o/bin/$(PROG_PREFIX)rng: LIBS = -lsodium
 
+# for convenience with pe.h on mingw platforms
+../o/bin/$(PROG_PREFIX)exedump: CFLAGS += -Wno-macro-redefined
+
 .PHONY: all $(PROGS)

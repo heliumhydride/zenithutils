@@ -30,6 +30,15 @@ int digits_right(const char* s)
     return has_decimal ? size-i : 0;
 }
 
+/*  TLDR  windows black magic
+        basically we have a function 'max', but a mingw header
+        defines a macro called 'max', therefore it conflicts
+        so we undefine that macro to fix this issue
+*/
+#ifdef _MINWINDEF
+#undef max
+#endif // _MINWINDEF
+
 int max(const float first, const float increment, const float last)
 {
     return (increment > 0) ? last : first;

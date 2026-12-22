@@ -278,13 +278,6 @@ int cmd_run(cmd_t *cmd)
 
 
 #ifdef _WIN32
-struct winsize {
-    unsigned short ws_row;
-    unsigned short ws_col;
-    unsigned short ws_xpixel;  /* unused */
-    unsigned short ws_ypixel;  /* unused */
-};
-
 struct winsize get_termsize(void)
 {
     HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);

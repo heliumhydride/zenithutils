@@ -36,6 +36,15 @@ typedef struct {
     size_t capacity;
 } cmd_t;
 
+#ifdef _WIN32
+struct winsize {
+    unsigned short ws_row;
+    unsigned short ws_col;
+    unsigned short ws_xpixel;  /* unused */
+    unsigned short ws_ypixel;  /* unused */
+};
+#endif // _WIN32
+
 /*
     Prototypes for util.c
 */
