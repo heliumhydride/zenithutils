@@ -17,6 +17,12 @@ build system: configure
 lib/util.c:
     read_entire_file() function
 
+coreutils/shred: finish -u flag
+    shred: xyz: renamed to 000
+    shred: 000: renamed to 00
+    shred: 00: renamed to 0
+    shred: xyz: removed
+
 coreutils/ls.c
     linux-android platform: '.' directory not found
     windows-mingw issues:
@@ -26,6 +32,15 @@ coreutils/ls.c
     -l option ?
         on windows-mingw, how to get permissions and uid/gid (username/groupname) ?
 
+for coreutils/date, use strptime for date args input
+macos specifics: (tested on 10.14 "Mojave")
+    ls, more: segfault (investigate dynamic array implementation)
+    xargs: 'libutil: could not execute: bad address'
+    fix procutils/kill
+freebsd:
+    auto add /usr/local/{lib,include} for native compilation on *bsd
+    fix procutils/kill
+how to getopt correctly on non-glibc?
 
 use perror2() for any programs using fopen()
 try to factor out any _WIN32/!_WIN32 clause into macro-functions (see ctests/conway.c and zenithutils/coreutils/hostname.c for example)
