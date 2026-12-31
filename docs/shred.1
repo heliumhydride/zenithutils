@@ -1,10 +1,10 @@
-.TH SHRED 1 "5th of August 2026" zenithutils "User Commands"
+.TH SHRED 1 "31st of December 2026" zenithutils "User Commands"
 
 .SH NAME
 shred - make files unrecoverable
 
 .SH SYNOPSIS
-\fBshred\fP [-n iterations] [-u] file
+\fBshred\fP [-n iterations] [-vzu] file [files...]
 
 .SH DESCRIPTION
 \fBshred\fP overwrites a file with random bytes to make it more difficult for data recovery software to access the original contents
@@ -12,7 +12,15 @@ shred - make files unrecoverable
 .SH OPTIONS
 .TP
 \fB-n \fIiterations\fP
-overwrite the file \fIiterations\fP times. default is 3
+overwrite the file \fIiterations\fP times. default setting is 3 times
+
+.TP
+\fB-v\fP
+verbose mode, show what \fBshred\fP is doing
+
+.TP
+\fB-z\fP
+write zeroes to the file contents after random writes
 
 .TP
 \fB-u\fP
